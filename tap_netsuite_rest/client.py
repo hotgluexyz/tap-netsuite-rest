@@ -226,10 +226,7 @@ class NetSuiteStream(RESTStream):
                     try:
                         self.query_date = pendulum.parse(last_dt).subtract(seconds=1)
                     except Exception:
-                        try:
-                            self.query_date = pendulum.from_format(last_dt, "MM/DD/YYYY").subtract(seconds=1)
-                        except ValueError:
-                            self.query_date = pendulum.from_format(last_dt, "DD/MM/YYYY").subtract(seconds=1)
+                        self.query_date = datetime.strptime(last_dt, "%d/%m/%Y") - timedelta(seconds=1)
                     self.logger.warning(
                         f"[{self.name}] Offset regressed ({offset} -> 0); "
                         f"advancing replication boundary to {self.query_date} and resetting offset."
@@ -354,10 +351,7 @@ class NetSuiteStream(RESTStream):
                 try:
                     self.query_date = pendulum.parse(last_dt)
                 except Exception:
-                    try:
-                        self.query_date = pendulum.from_format(last_dt, "MM/DD/YYYY")
-                    except ValueError:
-                        self.query_date = pendulum.from_format(last_dt, "DD/MM/YYYY")
+                    self.query_date = datetime.strptime(last_dt, "%d/%m/%Y")
                 return offset
         return None
 

@@ -1650,7 +1650,7 @@ class RelatedTransactionLinesStream(TransactionRootStream):
             NextTransactionLineLink.NextDoc AS relatedtransactionid,
             NextTransactionLineLink.NextLine as relatedlineno,
             NextTransactionLineLink.ForeignAmount,
-            TO_CHAR (NextTransactionLineLink.LastModifiedDate, 'YYYY-MM-DD HH24:MI:SS') AS lastmodifieddate,
+            NextTransactionLineLink.LastModifiedDate,
             NextTransactionLineLink.LinkType,
             NextTransactionLineLink.NextType as relatedtransactiontype,
             NextTransactionLineLink.PreviousType as transactiontype
