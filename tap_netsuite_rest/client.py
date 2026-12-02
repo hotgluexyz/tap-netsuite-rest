@@ -352,9 +352,9 @@ class NetSuiteStream(RESTStream):
                 json_path = f"$.items[-1].{pagination_key}"
                 last_dt = next(extract_jsonpath(json_path, response.json()))
                 try:
-                    self.query_date = pendulum.parse(last_dt)
+                    self.query_date = pendulum.parse(last_dt).subtract(seconds=1)
                 except Exception:
-                    self.query_date = datetime.strptime(last_dt, "%d/%m/%Y")
+                    self.query_date = datetime.strptime(last_dt, "%d/%m/%Y") - timedelta(seconds=1)
                 return offset
         return None
 
