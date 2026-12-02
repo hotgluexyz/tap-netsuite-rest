@@ -72,6 +72,7 @@ class NetSuiteStream(RESTStream):
     join = None
     custom_filter = None
     replication_key_prefix = None
+    pagination_replication_key = None
     select_prefix = None
     order_by = None
     append_select = None
@@ -221,7 +222,8 @@ class NetSuiteStream(RESTStream):
                 and not self.config.get("transaction_lines_monthly")
             ):
                 if self.replication_key:
-                    json_path = f"$.items[-1].{self.replication_key}"
+                    pagination_key = self.pagination_replication_key or self.replication_key
+                    json_path = f"$.items[-1].{pagination_key}"
                     last_dt = next(extract_jsonpath(json_path, response.json()))
                     try:
                         self.query_date = pendulum.parse(last_dt).subtract(seconds=1)
@@ -346,7 +348,8 @@ class NetSuiteStream(RESTStream):
 
         if not has_next and offset < totalResults:
             if self.replication_key:
-                json_path = f"$.items[-1].{self.replication_key}"
+                pagination_key = self.pagination_replication_key or self.replication_key
+                json_path = f"$.items[-1].{pagination_key}"
                 last_dt = next(extract_jsonpath(json_path, response.json()))
                 try:
                     self.query_date = pendulum.parse(last_dt)
