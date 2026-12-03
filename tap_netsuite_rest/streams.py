@@ -1643,6 +1643,7 @@ class RelatedTransactionLinesStream(TransactionRootStream):
     end_date = None
     primary_keys = ["compositeid"]
     replication_key = "lastmodifieddate"
+    pagination_replication_key = "paginationlastmodifieddate"
     select = """
         DISTINCT
             NextTransactionLineLink.PreviousLine as lineno,
@@ -1651,6 +1652,7 @@ class RelatedTransactionLinesStream(TransactionRootStream):
             NextTransactionLineLink.NextLine as relatedlineno,
             NextTransactionLineLink.ForeignAmount,
             NextTransactionLineLink.LastModifiedDate,
+            TO_CHAR (NextTransactionLineLink.LastModifiedDate, 'YYYY-MM-DD HH24:MI:SS') AS paginationlastmodifieddate,
             NextTransactionLineLink.LinkType,
             NextTransactionLineLink.NextType as relatedtransactiontype,
             NextTransactionLineLink.PreviousType as transactiontype
