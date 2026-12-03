@@ -23,5 +23,7 @@ jobs:
         run: |
           python -m venv .venv
           .venv/bin/pip install . "hotglue-smoke-test==1.1.10"
+      - name: Test attachment recording and sanitization
+        run: .venv/bin/python -m pytest -q __smoke-tests__/test_recording.py
       - name: Replay colocated scrubbed fixtures
         run: .venv/bin/hotglue-smoke-test run

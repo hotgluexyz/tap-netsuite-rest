@@ -4,9 +4,17 @@ import base64
 import json
 import re
 from pathlib import Path
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import parse_qs, urlsplit, urlunsplit
 
 import xmltodict
+from faker import Faker
+from hotglue_smoke_test.vcr.sanitize import (
+    _apply_body_scrub,
+    _update_content_length,
+    load_cassette,
+    scrub_request_body,
+    write_cassette,
+)
 from hotglue_smoke_test.vcr.tap import VCRTapTestRunner
 
 
@@ -14,6 +22,7 @@ class NetsuiteTestRunner(VCRTapTestRunner):
     """Replay NetSuite fixtures offline and scrub newly recorded customer data."""
 
     FAKE_ATTACHMENT = "%PDF-1.4\n% Fake smoke-test attachment\n%%EOF\n"
+    FAKE_TEXT_ATTACHMENT = "Synthetic smoke-test attachment\n"
 
     # Pagination controls, relational IDs used in child queries, and dynamic field types.
     PRESERVE_KEYS = {
@@ -33,6 +42,12 @@ class NetsuiteTestRunner(VCRTapTestRunner):
         "report-to", "nel", "content-disposition",
     ]
 
+    def __init__(self, test_case, script_dir):
+        super().__init__(test_case, script_dir)
+        config = json.loads((Path(self.test_case_path) / "config.json").read_text())
+        self.attachment_download_url = config.get("bill_attachments_suitelet_url", "")
+        self._recording_request = None
+
     def module(self):
         """Return the tap's importable module name."""
         return "tap_netsuite_rest"
@@ -44,8 +59,30 @@ class NetsuiteTestRunner(VCRTapTestRunner):
         TapNetSuite.cli()
 
     def sanitize_cassette(self):
-        """Normalize the replay config alongside the captured cassette."""
-        super().sanitize_cassette()
+        """Keep request/response context while using the harness's body scrubbers."""
+        faker = Faker()
+        Faker.seed(hash(self.test_case) & 0xFFFFFFFF)
+        cache = {}
+        cassette = load_cassette(self.vcr_cassette_path)
+        for interaction in cassette.get("interactions", []):
+            request, response = interaction["request"], interaction["response"]
+            if request.get("body") is not None:
+                request["body"] = _apply_body_scrub(
+                    request["body"], lambda body: scrub_request_body(body, set(self.TOKEN_KEYS))
+                )
+                _update_content_length(request.get("headers", {}), request["body"])
+            if response.get("body") is not None:
+                # Replace binary downloads before the harness decodes response bytes.
+                placeholder = self.attachment_placeholder(request, response)
+                if placeholder is not None:
+                    response["body"]["string"] = placeholder
+                response["body"] = _apply_body_scrub(
+                    response["body"],
+                    lambda body: self.scrub_response_body(body, faker, cache, request, response),
+                )
+                _update_content_length(response.get("headers", {}), response["body"])
+            request["uri"] = self.scrub_uri(request["uri"])
+        write_cassette(self.vcr_cassette_path, cassette)
         config_path = Path(self.test_case_path) / "config.json"
         config = json.loads(config_path.read_text())
         for key in ("bill_attachments_restlet_url", "bill_attachments_suitelet_url"):
@@ -53,17 +90,47 @@ class NetsuiteTestRunner(VCRTapTestRunner):
                 config[key] = self.scrub_uri(config[key])
         config_path.write_text(json.dumps(config, indent=4) + "\n")
 
+    def before_record_request(self, request):
+        """Remember the download request; the inherited transport lock serializes sends."""
+        self._recording_request = {"method": request.method, "uri": request.uri}
+        return super().before_record_request(request)
+
+    def attachment_placeholder(self, request, response):
+        """Identify successful Suitelet downloads, not arbitrary text or API errors."""
+        if request is None or request["method"] != "GET" or not self.attachment_download_url:
+            return None
+        configured = urlsplit(self.attachment_download_url)
+        actual = urlsplit(request["uri"])
+        if (actual.scheme, actual.netloc, actual.path) != (
+            configured.scheme, configured.netloc, configured.path
+        ):
+            return None
+        query = parse_qs(actual.query, keep_blank_values=True)
+        for key, values in parse_qs(configured.query, keep_blank_values=True).items():
+            if key not in {"ns-at", "h", "download_token"} and query.get(key) != values:
+                return None
+        # requestId is deliberately filtered out by the RESTlet replay case.
+        if not {"fileId", "download_token"} <= query.keys():
+            return None
+        if not 200 <= response["status"]["code"] < 300:
+            return None
+        headers = response.get("headers", {})
+        content_type = next((v[0] for k, v in headers.items() if k.lower() == "content-type"), "")
+        if "type=error" in content_type.lower():
+            return None
+        if content_type.split(";", 1)[0].strip().lower() == "application/pdf":
+            return self.FAKE_ATTACHMENT
+        return self.FAKE_TEXT_ATTACHMENT
+
     def before_record_response(self, response):
-        """Replace opaque attachment bytes before the sanitizer's UTF-8 decode."""
+        """Replace only download payloads, selecting PDF or neutral synthetic content."""
         response = super().before_record_response(response)
-        body = response["body"]["string"]
-        if isinstance(body, bytes):
-            try:
-                text = body.decode("utf-8")
-            except UnicodeDecodeError:
-                text = ""
-            if not text.lstrip().startswith(("{", "[", "<")):
-                response["body"]["string"] = self.FAKE_ATTACHMENT.encode("utf-8")
+        placeholder = self.attachment_placeholder(self._recording_request, response)
+        if placeholder is not None:
+            body = response["body"]["string"]
+            response["body"]["string"] = (
+                placeholder.encode("utf-8") if isinstance(body, bytes) else placeholder
+            )
         return response
 
     def scrub_uri(self, uri):
@@ -72,11 +139,12 @@ class NetsuiteTestRunner(VCRTapTestRunner):
         query = re.sub(r"(?i)(download_token|ns-at|h)=([^&]*)", r"\1=fake-token", parts.query)
         return urlunsplit(parts._replace(query=query))
 
-    def scrub_response_body(self, body, faker, cache):
+    def scrub_response_body(self, body, faker, cache, request=None, response=None):
         """Fake response data while retaining protocol and incremental controls."""
-        # Attachment bytes are opaque to the tap: replace the document, not its filename/ID.
-        if not body.lstrip().startswith(("{", "[", "<")):
-            return self.FAKE_ATTACHMENT
+        if request is not None and response is not None:
+            placeholder = self.attachment_placeholder(request, response)
+            if placeholder is not None:
+                return placeholder
         scrubbed = super().scrub_response_body(body, faker, cache)
         if body.lstrip().startswith(("{", "[")):
             return json.dumps(self.restore_controls(json.loads(body), json.loads(scrubbed)))
