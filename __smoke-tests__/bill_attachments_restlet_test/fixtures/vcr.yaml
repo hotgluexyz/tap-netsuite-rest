@@ -33205,13 +33205,7 @@ interactions:
     uri: https://1234567-sb1.extforms.netsuite.com/app/site/hosting/scriptlet.nl?compid=1234567_SB1&deploy=2&download_token=fake-token&fileId=9250&ns-at=fake-token&script=118
   response:
     body:
-      string: '%PDF-1.4
-
-        % Fake smoke-test attachment
-
-        %%EOF
-
-        '
+      string: "Synthetic smoke-test attachment\n"
     headers:
       Content-Type:
       - text/plain;charset=utf-8
@@ -33227,13 +33221,7 @@ interactions:
     uri: https://1234567-sb1.extforms.netsuite.com/app/site/hosting/scriptlet.nl?compid=1234567_SB1&deploy=2&download_token=fake-token&fileId=9250&ns-at=fake-token&script=118
   response:
     body:
-      string: '%PDF-1.4
-
-        % Fake smoke-test attachment
-
-        %%EOF
-
-        '
+      string: "Synthetic smoke-test attachment\n"
     headers:
       Content-Type:
       - text/plain;charset=utf-8
@@ -33249,13 +33237,7 @@ interactions:
     uri: https://1234567-sb1.extforms.netsuite.com/app/site/hosting/scriptlet.nl?compid=1234567_SB1&deploy=2&download_token=fake-token&fileId=9251&ns-at=fake-token&script=118
   response:
     body:
-      string: '%PDF-1.4
-
-        % Fake smoke-test attachment
-
-        %%EOF
-
-        '
+      string: "Synthetic smoke-test attachment\n"
     headers:
       Content-Type:
       - text/plain;charset=utf-8
@@ -33271,13 +33253,7 @@ interactions:
     uri: https://1234567-sb1.extforms.netsuite.com/app/site/hosting/scriptlet.nl?compid=1234567_SB1&deploy=2&download_token=fake-token&fileId=9251&ns-at=fake-token&script=118
   response:
     body:
-      string: '%PDF-1.4
-
-        % Fake smoke-test attachment
-
-        %%EOF
-
-        '
+      string: "Synthetic smoke-test attachment\n"
     headers:
       Content-Type:
       - text/plain;charset=utf-8
@@ -33293,13 +33269,7 @@ interactions:
     uri: https://1234567-sb1.extforms.netsuite.com/app/site/hosting/scriptlet.nl?compid=1234567_SB1&deploy=2&download_token=fake-token&fileId=9252&ns-at=fake-token&script=118
   response:
     body:
-      string: '%PDF-1.4
-
-        % Fake smoke-test attachment
-
-        %%EOF
-
-        '
+      string: "Synthetic smoke-test attachment\n"
     headers:
       Content-Type:
       - text/plain;charset=utf-8
@@ -33315,13 +33285,7 @@ interactions:
     uri: https://1234567-sb1.extforms.netsuite.com/app/site/hosting/scriptlet.nl?compid=1234567_SB1&deploy=2&download_token=fake-token&fileId=9252&ns-at=fake-token&script=118
   response:
     body:
-      string: '%PDF-1.4
-
-        % Fake smoke-test attachment
-
-        %%EOF
-
-        '
+      string: "Synthetic smoke-test attachment\n"
     headers:
       Content-Type:
       - text/plain;charset=utf-8
@@ -33337,13 +33301,7 @@ interactions:
     uri: https://1234567-sb1.extforms.netsuite.com/app/site/hosting/scriptlet.nl?compid=1234567_SB1&deploy=2&download_token=fake-token&fileId=9254&ns-at=fake-token&script=118
   response:
     body:
-      string: '%PDF-1.4
-
-        % Fake smoke-test attachment
-
-        %%EOF
-
-        '
+      string: "Synthetic smoke-test attachment\n"
     headers:
       Content-Type:
       - text/plain;charset=utf-8
@@ -33359,13 +33317,7 @@ interactions:
     uri: https://1234567-sb1.extforms.netsuite.com/app/site/hosting/scriptlet.nl?compid=1234567_SB1&deploy=2&download_token=fake-token&fileId=9254&ns-at=fake-token&script=118
   response:
     body:
-      string: '%PDF-1.4
-
-        % Fake smoke-test attachment
-
-        %%EOF
-
-        '
+      string: "Synthetic smoke-test attachment\n"
     headers:
       Content-Type:
       - text/plain;charset=utf-8
@@ -33381,13 +33333,7 @@ interactions:
     uri: https://1234567-sb1.extforms.netsuite.com/app/site/hosting/scriptlet.nl?compid=1234567_SB1&deploy=2&download_token=fake-token&fileId=9253&ns-at=fake-token&script=118
   response:
     body:
-      string: '%PDF-1.4
-
-        % Fake smoke-test attachment
-
-        %%EOF
-
-        '
+      string: "Synthetic smoke-test attachment\n"
     headers:
       Content-Type:
       - text/plain;charset=utf-8
@@ -33403,13 +33349,7 @@ interactions:
     uri: https://1234567-sb1.extforms.netsuite.com/app/site/hosting/scriptlet.nl?compid=1234567_SB1&deploy=2&download_token=fake-token&fileId=9253&ns-at=fake-token&script=118
   response:
     body:
-      string: '%PDF-1.4
-
-        % Fake smoke-test attachment
-
-        %%EOF
-
-        '
+      string: "Synthetic smoke-test attachment\n"
     headers:
       Content-Type:
       - text/plain;charset=utf-8
