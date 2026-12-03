@@ -1672,8 +1672,6 @@ class RelatedTransactionLinesStream(TransactionRootStream):
     ).to_dict()
 
     def post_process(self, row: dict, context: Optional[dict] = None) -> Optional[dict]:
-        if self.pagination_replication_key:
-            row.pop(self.pagination_replication_key, None)
         row[
             "compositeid"
         ] = f"{row['transactionid']}-{row['lineno']}-{row['relatedtransactionid']}"
