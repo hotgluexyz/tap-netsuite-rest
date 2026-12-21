@@ -87,16 +87,61 @@ class TapNetSuite(Tap):
     }
 
     config_jsonschema = th.PropertiesList(
-        th.Property("ns_account", th.StringType, required=True),
-        th.Property("ns_consumer_key", th.StringType, required=True),
-        th.Property("ns_consumer_secret", th.StringType, required=True),
-        th.Property("ns_token_key", th.StringType, required=True),
-        th.Property("ns_token_secret", th.StringType, required=True),
-        th.Property("window_days", th.IntegerType, default=10),
+        th.Property("ns_account", th.StringType, required=True, description="NetSuite account ID"),
+        th.Property("ns_consumer_key", th.StringType, required=True, description="Token-based auth consumer key"),
+        th.Property("ns_consumer_secret", th.StringType, required=True, description="Token-based auth consumer secret"),
+        th.Property("ns_token_key", th.StringType, required=True, description="Token-based auth token ID"),
+        th.Property("ns_token_secret", th.StringType, required=True, description="Token-based auth token secret"),
+        th.Property(
+            "window_days",
+            th.IntegerType,
+            default=10,
+            description="Days per query window for report streams (general_ledger_report, profit_loss_report).",
+        ),
         th.Property(
             "start_date",
             th.DateTimeType,
             description="The earliest record date to sync",
+        ),
+        th.Property(
+            "report_periods",
+            th.IntegerType,
+            description="Incremental general_ledger_report syncs re-fetch this many months back from the current month. Code fallback: 3.",
+        ),
+        th.Property(
+            "report_end_date",
+            th.DateTimeType,
+            description="Stop report stream pagination at this date instead of now (general_ledger_report, profit_loss_report).",
+        ),
+        th.Property(
+            "gl_full_sync",
+            th.CustomType({"type": ["boolean", "string"]}),
+            description="When truthy, general_ledger_report always starts from start_date instead of the last report_periods months. Any non-empty string is truthy.",
+        ),
+        th.Property(
+            "gl_use_only_primary_accounting_book",
+            th.CustomType({"type": ["boolean", "string"]}),
+            description="When truthy, general_ledger_report only returns lines from the primary accounting book. Any non-empty string is truthy.",
+        ),
+        th.Property(
+            "transaction_lines_monthly",
+            th.CustomType({"type": ["boolean", "string"]}),
+            description="When truthy, transaction and bulk-parent streams query in rep-key time windows (1 month, shrinking to 1 day above 10k results) instead of offset paging. Any non-empty string is truthy.",
+        ),
+        th.Property(
+            "child_context_size",
+            th.IntegerType,
+            description="Number of parent IDs batched per child-stream query for bulk-parent streams. Code fallback: 250.",
+        ),
+        th.Property(
+            "filter_vendor_names",
+            th.CustomType({"type": ["array", "string"], "items": {"type": "string"}}),
+            description="Restrict bills to vendors whose Entity.altname is in this list. A plain string is iterated per character.",
+        ),
+        th.Property(
+            "use_input_catalog",
+            th.CustomType({"type": ["boolean", "string"]}),
+            description="When truthy, dynamic streams use the schema from the input catalog instead of re-discovering it. Code fallback: true.",
         ),
         th.Property("bill_attachments_restlet_url", th.StringType, description="Base URL for bill attachments Restlet"),
         th.Property("bill_attachments_suitelet_url", th.StringType, description="Base URL for bill attachments Suitelet (file download)"),

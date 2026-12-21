@@ -16,7 +16,9 @@ pipx install tap-netsuite-rest
 
 ### Accepted Config Options
 
-- [ ] `Developer TODO:` Provide a list of config options accepted by the tap.
+Every config key the tap reads is declared, with a description, in `config_jsonschema` in `tap_netsuite_rest/tap.py`.
+Only `window_days` (10) and `remove_unauthorized_streams` (true) have schema defaults; other "code fallback" values are applied where the key is read.
+Truthiness flags accept booleans or strings, and any non-empty string (including `"false"`) is truthy.
 
 A full list of supported settings and capabilities for this
 tap is available by running:
