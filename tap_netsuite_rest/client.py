@@ -1179,7 +1179,7 @@ class NetsuiteDynamicSchema(NetSuiteStream):
                     response.text,
                 )
                 break
-            offset = self.get_schema_next_page_token(response, offset)
+            offset = self.get_schema_next_page_token(response, page_size)
             custom_fields.update(
                 {
                     cf.get("scriptid").lower(): cf.get("fieldvaluetype")
