@@ -1164,12 +1164,16 @@ class NetsuiteDynamicSchema(NetSuiteStream):
         custom_fields: dict[str, Any] = {}
         self.logger.info("Fetching custom fields data")
         while offset is not None:
-            response = send_request(
-                method="POST",
-                url=f"{self.url_base}?offset={offset}&limit={page_size}",
-                headers=self.http_headers,
-                json={"q": "SELECT * FROM customfield"},
-            )
+            try:
+                response = send_request(
+                    method="POST",
+                    url=f"{self.url_base}?offset={offset}&limit={page_size}",
+                    headers=self.http_headers,
+                    json={"q": "SELECT * FROM customfield"},
+                )
+            except FatalAPIError as e:
+                self.logger.error("Failed to fetch custom fields; continuing schema inference: %s", e)
+                break
             if response.status_code != 200:
                 self.logger.error(
                     "Failed to fetch custom fields for %s - stream: %s, Error: %s, "
