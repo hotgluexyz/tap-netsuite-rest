@@ -7,7 +7,6 @@ import pendulum
 import copy
 import re
 
-from pathlib import Path
 from datetime import datetime, timedelta, date
 from typing import Any, Callable, Dict, Optional, cast, Iterable, List
 
@@ -36,7 +35,6 @@ from hotglue_etl_exceptions import InvalidCredentialsError
 from tap_netsuite_rest.auth import NetsuiteOAuth1Client
 
 
-SCHEMAS_DIR = Path(__file__).parent / Path("./schemas")
 logging.getLogger("backoff").setLevel(logging.CRITICAL)
 
 class RetryRequest(Exception):
@@ -766,19 +764,6 @@ class NetSuiteStream(RESTStream):
         )(func)
         return decorator
 
-    def send_prepared_request(
-        self, prepared_request: requests.PreparedRequest
-    ) -> requests.Response:
-        response = self.get_session().send(prepared_request, timeout=self.timeout)
-        self.validate_response(response)
-        return response
-
-    def last_day_of_month(self, any_day):
-        # The day 28 exists in every month. 4 days later, it's always next month
-        next_month = any_day.replace(day=28) + timedelta(days=4)
-        # subtracting the number of the current day brings us back one month
-        return next_month - timedelta(days=next_month.day)
-
     def make_request(self, context, next_page_token):
         # Retry the request with updated query
         # NOTE: We have to call prepare_request again to properly build the OAuth1 headers or we get 401
@@ -948,7 +933,7 @@ class NetSuiteStream(RESTStream):
                     self.custom_filter = parsed_filters
 
 
-class NetsuiteDynamicSchema(NetSuiteStream):
+class NetsuiteDynamicStream(NetSuiteStream):
     schema_response = None
     fields = None
     date_fields = []
@@ -1264,14 +1249,6 @@ class NetsuiteDynamicSchema(NetSuiteStream):
                         #Object and array as custom types
                         properties_list.append(th.Property(field.lower(), th.CustomType({"type": [value["type"],"string"]})))
             return th.PropertiesList(*properties_list).to_dict()
-
-class NetsuiteDynamicStream(NetsuiteDynamicSchema):
-    schema_response = None
-    fields = None
-    date_fields = []
-    bool_fields = []
-    use_dynamic_fields = False
-    default_fields = []
 
     @property
     def select(self):
