@@ -1,0 +1,10 @@
+{
+    "start_date": "2000-01-01T00:00:00Z",
+    "remove_unauthorized_streams": false,
+    "transaction_lines_monthly": true,
+    "ns_account": "2945321",
+    "ns_consumer_key": "c25***",
+    "ns_consumer_secret": "477***",
+    "ns_token_key": "696***",
+    "ns_token_secret": "c28***"
+}

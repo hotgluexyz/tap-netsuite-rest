@@ -1,0 +1,6 @@
+{
+  "include_streams": [
+    "ItemReceiptsStream"
+  ],
+  "freeze_time": "2026-12-24 16:31:28"
+}
