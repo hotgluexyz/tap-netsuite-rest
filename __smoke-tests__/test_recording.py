@@ -11,6 +11,7 @@ import pytest
 import requests
 import yaml
 from faker import Faker
+from vcr.errors import CannotOverwriteExistingCassetteException
 from vcr.request import Request
 
 
@@ -100,6 +101,21 @@ def test_capture_sanitize_and_offline_replay(runner):
     assert replay[3].json()["message"] != "Private error"
     assert replay[4].json()["id"] == "71"
     assert replay[4].json()["name"] != "Private customer"
+
+
+def test_replay_rejects_changed_suiteql(runner):
+    url = "https://1234567.suitetalk.api.netsuite.com/services/rest/query/v1/suiteql?offset=0&limit=1000"
+    Path(runner.vcr_cassette_path).write_text(yaml.safe_dump({"version": 1, "interactions": [{
+        "request": {"method": "POST", "uri": url, "headers": {},
+                    "body": json.dumps({"q": "SELECT id FROM t WHERE d>1"})},
+        "response": {"status": {"code": 200, "message": "OK"},
+                     "headers": {"Content-Type": ["application/json"]}, "body": {"string": "{}"}},
+    }]}))
+
+    with runner.vcr_use_cassette([]):
+        assert requests.post(url, json={"q": "SELECT id FROM t WHERE d>1"}).json() == {}
+    with runner.vcr_use_cassette([]), pytest.raises(CannotOverwriteExistingCassetteException):
+        requests.post(url, json={"q": "SELECT id FROM t WHERE d>=1"})
 
 
 @pytest.mark.parametrize("uri,method,status", [

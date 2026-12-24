@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit, urlunsplit
 
+import vcr
 import xmltodict
 from faker import Faker
 from hotglue_smoke_test.vcr.sanitize import (
@@ -16,6 +17,17 @@ from hotglue_smoke_test.vcr.sanitize import (
     write_cassette,
 )
 from hotglue_smoke_test.vcr.tap import VCRTapTestRunner
+
+
+def same_suiteql(r1, r2):
+    """SuiteQL pages share one URL; the window and filters live only in the query text."""
+    if r1.path.endswith("/suiteql") and r2.path.endswith("/suiteql"):
+        q1, q2 = json.loads(r1.body)["q"], json.loads(r2.body)["q"]
+        assert q1 == q2, f"{q1} != {q2}"
+
+
+vcr.default_vcr.register_matcher("suiteql", same_suiteql)
+vcr.default_vcr.match_on = (*vcr.default_vcr.match_on, "suiteql")
 
 
 class NetsuiteTestRunner(VCRTapTestRunner):
