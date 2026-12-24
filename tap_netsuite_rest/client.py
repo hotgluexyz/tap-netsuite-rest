@@ -793,7 +793,6 @@ class NetSuiteStream(RESTStream):
         if (
             next_page_token is None
             or not isinstance(self, (TransactionRootStream, BulkParentStream))
-            or not self.config.get("transaction_lines_monthly")
             or not self.replication_key
             or response.json()["items"]
         ):
@@ -861,7 +860,7 @@ class NetSuiteStream(RESTStream):
             next_page_token = self.get_next_page_token(
                 response=resp, previous_token=previous_token
             )
-            if previous_token is None:
+            if self.config.get("transaction_lines_monthly") and previous_token is None:
                 next_page_token = self._skip_empty_months(context, resp, next_page_token)
             if next_page_token and next_page_token == previous_token:
                 raise RuntimeError(
