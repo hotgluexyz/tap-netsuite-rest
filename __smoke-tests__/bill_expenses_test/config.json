@@ -1,12 +1,12 @@
 {
-  "start_date": "2000-01-01T00:00:00Z",
-  "remove_unauthorized_streams": false,
-  "ns_account": "1234567_SB1",
-  "ns_consumer_key": "fake-credential",
-  "ns_consumer_secret": "fake-credential",
-  "ns_token_key": "fake-credential",
-  "ns_token_secret": "fake-credential",
-  "end_date": null,
-  "use_input_catalog": false,
-  "child_context_size": 1000
+    "start_date": "2026-09-02T00:00:00Z",
+    "remove_unauthorized_streams": false,
+    "ns_account": "2945321",
+    "ns_consumer_key": "c25***",
+    "ns_consumer_secret": "477***",
+    "ns_token_key": "696***",
+    "ns_token_secret": "c28***",
+    "end_date": null,
+    "use_input_catalog": false,
+    "child_context_size": 1000
 }

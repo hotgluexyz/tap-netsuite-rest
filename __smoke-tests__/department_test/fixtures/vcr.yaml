@@ -1,96 +1,159 @@
 interactions:
 - request:
-    body: null
-    headers:
-      Accept:
-      - application/schema+json
-      Prefer:
-      - !!binary |
-        dHJhbnNpZW50
-    method: GET
-    uri: https://1234567-sb1.suitetalk.api.netsuite.com/services/rest/record/v1/metadata-catalog/department
-  response:
-    body:
-      string: '{"type": "object", "properties": {"isInactive": {"title": "Department
-        is Inactive", "type": "boolean", "description": "Check this box to inactivate
-        this department record. Inactive departments do not show in lists of departments
-        on records and transactions."}, "internalId": {"title": "Internal ID", "type":
-        "integer", "format": "int64", "nullable": true}, "lastModifiedDate": {"title":
-        "Last Modified Date", "type": "string", "format": "date-time", "nullable":
-        true}, "name": {"title": "Name", "type": "string", "description": "Enter a
-        name for this department. The name you enter here shows in lists of departments
-        on records and transactions. The name can be alphanumeric. The maximum number
-        of characters is 60.", "nullable": true}, "externalId": {"title": "External
-        ID", "type": "string", "nullable": true}, "fullName": {"title": "Full Name",
-        "type": "string", "nullable": true}, "id": {"title": "Internal ID", "type":
-        "string", "nullable": true}, "includeChildren": {"title": "Include Children",
-        "type": "boolean", "description": "Check the Include Children box to associate
-        the department with all the sub-subsidiaries associated with each subsidiary
-        selected in the Subsidiary field."}, "refName": {"title": "Reference Name",
-        "type": "string"}, "links": {"title": "Links", "type": "array", "readOnly":
-        true, "items": {"$ref": "/services/rest/record/v1/metadata-catalog/nsLink"}},
-        "subsidiary": {"type": "object", "properties": {"links": {"title": "Links",
-        "type": "array", "readOnly": true, "items": {"$ref": "/services/rest/record/v1/metadata-catalog/nsLink"}},
-        "totalResults": {"title": "Total Results", "type": "integer", "format": "int64",
-        "readOnly": true}, "count": {"title": "Count", "type": "integer", "format":
-        "int64", "readOnly": true}, "hasMore": {"title": "Has More Results", "type":
-        "boolean", "readOnly": true}, "offset": {"title": "Query Offset", "type":
-        "integer", "format": "int64", "readOnly": true}, "items": {"type": "array",
-        "items": {"$ref": "/services/rest/record/v1/metadata-catalog/subsidiary"}}}},
-        "parent": {"type": "object", "properties": {"id": {"title": "Internal identifier",
-        "type": "string"}, "refName": {"title": "Reference Name", "type": "string"},
-        "externalId": {"title": "External identifier", "type": "string"}, "links":
-        {"title": "Links", "type": "array", "readOnly": true, "items": {"$ref": "/services/rest/record/v1/metadata-catalog/nsLink"}}}}},
-        "$schema": "http://json-schema.org/draft-06/hyper-schema#", "x-ns-filterable":
-        ["isInactive", "parent", "lastModifiedDate", "name", "externalId", "fullName",
-        "id", "subsidiary", "includeChildren"]}'
-    headers:
-      Content-Type:
-      - application/schema+json; charset=UTF-8
-    status:
-      code: 200
-      message: OK
-- request:
-    body: '{"q": "SELECT * FROM department  WHERE department.lastmodifieddate>TO_TIMESTAMP(''2000-01-01
+    body: '{"q": "SELECT department.isinactive AS isinactive, department.internalid
+      AS internalid, TO_CHAR (department.lastmodifieddate, ''YYYY-MM-DD HH24:MI:SS'')
+      AS lastmodifieddate, department.name AS name, department.externalid AS externalid,
+      department.fullname AS fullname, department.id AS id, department.includechildren
+      AS includechildren, department.subsidiary AS subsidiary, department.parent AS
+      parent FROM department  WHERE department.lastmodifieddate>TO_TIMESTAMP(''2000-01-01
       00:00:00'', ''YYYY-MM-DD HH24:MI:SS'') ORDER BY department.lastmodifieddate"}'
     headers:
       Accept:
       - !!binary |
         Ki8q
+      Accept-Encoding:
+      - !!binary |
+        Z3ppcCwgZGVmbGF0ZQ==
+      Connection:
+      - !!binary |
+        a2VlcC1hbGl2ZQ==
+      Content-Length:
+      - '550'
       Content-Type:
       - !!binary |
         YXBwbGljYXRpb24vanNvbg==
       Prefer:
       - !!binary |
         dHJhbnNpZW50
+      User-Agent:
+      - !!binary |
+        cHl0aG9uLXJlcXVlc3RzLzIuMzQuMg==
     method: POST
-    uri: https://1234567-sb1.suitetalk.api.netsuite.com/services/rest/query/v1/suiteql?offset=0&limit=1000
+    uri: https://2945321.suitetalk.api.netsuite.com/services/rest/query/v1/suiteql?offset=0&limit=1000
   response:
     body:
-      string: '{"links": [{"rel": "-Fallback-scrubbed-ziNQ", "href": "-Fallback-scrubbed-WpBonHQaQSdeWSUeKXEjGWwUDZGYfzNcGHiUKXTUmAoZfkHcskPJoaOeBFidzCDAHaIOCnzZdkJcRhTrKCjQpiEbBqDWHqtBd"}],
-        "count": 7, "hasMore": false, "items": [{"links": [], "fullname": "Fake-Kelly
-        Austin", "id": "1", "includechildren": "F", "isinactive": "F", "lastmodifieddate":
-        "10/21/2024", "name": "Fake-Kelly Austin", "subsidiary": "6001"}, {"links":
-        [], "fullname": "Fake-Jeremy Harrison", "id": "2", "includechildren": "F",
-        "isinactive": "F", "lastmodifieddate": "10/21/2024", "name": "Fake-Jeremy
-        Harrison", "subsidiary": "6001"}, {"links": [], "fullname": "Fake-Brian Roberts",
-        "id": "3", "includechildren": "F", "isinactive": "F", "lastmodifieddate":
-        "10/21/2024", "name": "Fake-Brian Roberts", "subsidiary": "6001"}, {"links":
-        [], "fullname": "Fake-Jacqueline Keith", "id": "4", "includechildren": "F",
-        "isinactive": "F", "lastmodifieddate": "10/21/2024", "name": "Fake-Jacqueline
-        Keith", "subsidiary": "6001"}, {"links": [], "fullname": "Fake-Marcia Joseph",
-        "id": "6", "includechildren": "F", "isinactive": "F", "lastmodifieddate":
-        "10/21/2024", "name": "Fake-Marcia Joseph", "subsidiary": "6001"}, {"links":
-        [], "fullname": "Fake-Bianca Gordon", "id": "7", "includechildren": "F", "isinactive":
-        "F", "lastmodifieddate": "10/21/2024", "name": "Fake-Bianca Gordon", "subsidiary":
-        "6001"}, {"links": [], "externalid": "-Fallback-scrubbed-mShVSgCA", "fullname":
-        "Fake-Holly Phillips", "id": "5", "includechildren": "T", "isinactive": "F",
-        "lastmodifieddate": "2/25/2025", "name": "Fake-Daniel Anderson", "parent":
-        "8536", "subsidiary": "-Fallback-scrubbed-KyVVzod"}], "offset": 0, "totalResults":
-        7}'
+      string: '{"type": "-Fallback-scrubbed-qlBgQjQXlnmNoMBLWkBTeusLegopDtlcGLMqGLDQkYMYWekRkscDgVDIGv",
+        "title": "-Fallback-scrubbed-BIBPrhKJFCF", "status": 1327, "o:errorDetails":
+        [{"detail": "Invalid search query. Detailed unprocessed description follows.
+        Search error occurred: Field ''internalid'' for record ''department'' was
+        not found. Reason: NOT_EXPOSED - Not available for channel SEARCH\n.", "o:errorPath":
+        "-Fallback-scrubbed-bjG", "o:errorCode": "-Fallback-scrubbed-aBCYUhbDXLHTccbsJ"}]}'
     headers:
+      Akamai-GRN:
+      - 0.e2001002.1798137387.92cab291
+      Cache-Control:
+      - No-Cache
+      Connection:
+      - close
+      Content-Type:
+      - application/vnd.oracle.resource+json; type=error; charset=UTF-8
+      Date:
+      - Thu, 24 Dec 2026 18:36:30 GMT
+      Expires:
+      - '0'
+      Pragma:
+      - No-Cache
+      Strict-Transport-Security:
+      - max-age=31536000
+      Vary:
+      - User-Agent
+      - Accept-Encoding
+      X-Content-Type-Options:
+      - nosniff
+      X-NetSuite-JobId:
+      - 6f4d38b7-80a3-4327-85fb-bcc02dc639eb
+      content-length:
+      - '482'
+    status:
+      code: 400
+      message: Bad Request
+- request:
+    body: '{"q": "SELECT department.isinactive AS isinactive, TO_CHAR (department.lastmodifieddate,
+      ''YYYY-MM-DD HH24:MI:SS'') AS lastmodifieddate, department.name AS name, department.externalid
+      AS externalid, department.fullname AS fullname, department.id AS id, department.includechildren
+      AS includechildren, department.subsidiary AS subsidiary, department.parent AS
+      parent FROM department  WHERE department.lastmodifieddate>TO_TIMESTAMP(''2000-01-01
+      00:00:00'', ''YYYY-MM-DD HH24:MI:SS'') ORDER BY department.lastmodifieddate"}'
+    headers:
+      Accept:
+      - !!binary |
+        Ki8q
+      Accept-Encoding:
+      - !!binary |
+        Z3ppcCwgZGVmbGF0ZQ==
+      Connection:
+      - !!binary |
+        a2VlcC1hbGl2ZQ==
+      Content-Length:
+      - '513'
+      Content-Type:
+      - !!binary |
+        YXBwbGljYXRpb24vanNvbg==
+      Prefer:
+      - !!binary |
+        dHJhbnNpZW50
+      User-Agent:
+      - !!binary |
+        cHl0aG9uLXJlcXVlc3RzLzIuMzQuMg==
+    method: POST
+    uri: https://2945321.suitetalk.api.netsuite.com/services/rest/query/v1/suiteql?offset=0&limit=1000
+  response:
+    body:
+      string: '{"links": [{"rel": "-Fallback-scrubbed-EHNy", "href": "-Fallback-scrubbed-bTsWkLEkoBypvkSrbchCnlFNGWfiThzqXFpqatjDSpGVIDVCJjKMIZYHiBAfgOLmrIFBtlzQwmeVARUHAXHXYrVYVyoCO",
+        "method": "-Fallback-scrubbed-qvLQ"}], "count": 9, "hasMore": false, "items":
+        [{"links": [], "fullname": "Fake-Bryan Stewart", "id": "1", "includechildren":
+        "F", "isinactive": "F", "lastmodifieddate": "2024-10-21 13:29:06", "name":
+        "Fake-Bryan Stewart", "subsidiary": "140"}, {"links": [], "fullname": "Fake-George
+        Benson", "id": "2", "includechildren": "F", "isinactive": "F", "lastmodifieddate":
+        "2024-10-21 13:29:18", "name": "Fake-George Benson", "subsidiary": "140"},
+        {"links": [], "fullname": "Fake-Ann Brown", "id": "3", "includechildren":
+        "F", "isinactive": "F", "lastmodifieddate": "2024-10-21 13:29:23", "name":
+        "Fake-Ann Brown", "subsidiary": "140"}, {"links": [], "fullname": "Fake-Jacob
+        Larsen", "id": "4", "includechildren": "F", "isinactive": "F", "lastmodifieddate":
+        "2024-10-21 13:29:32", "name": "Fake-Jacob Larsen", "subsidiary": "140"},
+        {"links": [], "fullname": "Fake-Jeremiah Key", "id": "7", "includechildren":
+        "F", "isinactive": "F", "lastmodifieddate": "2024-10-21 13:29:58", "name":
+        "Fake-Jeremiah Key", "subsidiary": "140"}, {"links": [], "externalid": "-Fallback-scrubbed-fQycszPX",
+        "fullname": "Fake-Adrian Gibson", "id": "5", "includechildren": "T", "isinactive":
+        "F", "lastmodifieddate": "2025-02-25 18:25:52", "name": "Fake-Matthew Franco",
+        "parent": "9819", "subsidiary": "-Fallback-scrubbed-lwkUspsOUxMWN"}, {"links":
+        [], "fullname": "Fake-Virginia Riley", "id": "8", "includechildren": "T",
+        "isinactive": "F", "lastmodifieddate": "2025-03-13 10:36:17", "name": "Fake-Virginia
+        Riley", "subsidiary": "-Fallback-scrubbed-lwkUspsOUxMWN"}, {"links": [], "fullname":
+        "Fake-Roger Wells", "id": "9", "includechildren": "F", "isinactive": "F",
+        "lastmodifieddate": "2025-03-13 10:37:12", "name": "Fake-Roger Wells", "subsidiary":
+        "140"}, {"links": [], "fullname": "Fake-Sandra Ingram", "id": "6", "includechildren":
+        "F", "isinactive": "F", "lastmodifieddate": "2025-08-08 13:18:37", "name":
+        "Fake-Sandra Ingram", "subsidiary": "-Fallback-scrubbed-bTwSBQIXYH"}], "offset":
+        0, "totalResults": 9}'
+    headers:
+      Akamai-GRN:
+      - 0.ea001002.1798137393.943228d9
+      Cache-Control:
+      - No-Cache
+      Connection:
+      - keep-alive
       Content-Type:
       - application/vnd.oracle.resource+json; type=collection; charset=UTF-8
+      Date:
+      - Thu, 24 Dec 2026 18:36:35 GMT
+      Expires:
+      - '0'
+      Pragma:
+      - No-Cache
+      Preference-Applied:
+      - transient
+      Strict-Transport-Security:
+      - max-age=31536000
+      Vary:
+      - User-Agent
+      - Accept-Encoding
+      X-Content-Type-Options:
+      - nosniff
+      X-NetSuite-JobId:
+      - a90cf4e7-fd11-4af7-b6ec-ae888ba65f78
+      content-length:
+      - '2188'
     status:
       code: 200
       message: OK

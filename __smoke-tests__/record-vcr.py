@@ -2,7 +2,9 @@
 
 import base64
 import json
+import os
 import re
+import sys
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit, urlunsplit
 
@@ -212,4 +214,7 @@ class NetsuiteTestRunner(VCRTapTestRunner):
 
 
 if __name__ == "__main__":
+    # get_schema builds the TO_CHAR column list from a set; a fixed seed keeps SuiteQL text stable across record/replay.
+    if os.environ.get("PYTHONHASHSEED") != "0":
+        os.execve(sys.executable, [sys.executable, *sys.argv], {**os.environ, "PYTHONHASHSEED": "0"})
     NetsuiteTestRunner.main()
