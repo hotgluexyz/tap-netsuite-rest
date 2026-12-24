@@ -788,6 +788,51 @@ class NetSuiteStream(RESTStream):
         resp = self._request(prepared_request, context)
         return resp
 
+    def _skip_empty_months(self, context, response, next_page_token):
+        """Locate the first populated monthly window without moving its boundaries."""
+        if (
+            next_page_token is None
+            or not isinstance(self, (TransactionRootStream, BulkParentStream))
+            or not self.replication_key
+            or response.json()["items"]
+        ):
+            return next_page_token
+
+        # Repeated month additions preserve month-end clamping (Jan 31 -> Feb 28).
+        boundaries = [self.start_date]
+        today = datetime.now(pytz.UTC)
+        while boundaries[-1] < today:
+            boundaries.append(boundaries[-1] + self.time_jump)
+
+        start_date, end_date = self.start_date, self.end_date
+        time_jump, page_size = self.time_jump, self.page_size
+        request = self.request_decorator(self.make_request)
+
+        def has_records(end):
+            self.time_jump = end - start_date
+            return bool(request(context, 0).json()["items"])
+
+        try:
+            # Reuse the real payload builders, filters, signing and retry behavior.
+            # Probe rows must not enter deduplication, child syncs or bookmarks.
+            self.page_size = 1
+            left, right = 1, len(boundaries) - 1
+            if not has_records(boundaries[right]):
+                return None
+            while left < right:
+                middle = (left + right) // 2
+                if has_records(boundaries[middle]):
+                    right = middle
+                else:
+                    left = middle + 1
+        finally:
+            self.start_date, self.end_date = start_date, end_date
+            self.time_jump, self.page_size = time_jump, page_size
+
+        self.start_date = boundaries[left - 1]
+        self.logger.info("Skipping empty initial windows; resuming at %s", self.start_date)
+        return 0
+
     def request_records(self, context: Optional[dict]) -> Iterable[dict]:
         # override the request_records method to handle updated query
         next_page_token: Any = None
@@ -815,6 +860,8 @@ class NetSuiteStream(RESTStream):
             next_page_token = self.get_next_page_token(
                 response=resp, previous_token=previous_token
             )
+            if self.config.get("transaction_lines_monthly") and previous_token is None:
+                next_page_token = self._skip_empty_months(context, resp, next_page_token)
             if next_page_token and next_page_token == previous_token:
                 raise RuntimeError(
                     f"Loop detected in pagination. "
