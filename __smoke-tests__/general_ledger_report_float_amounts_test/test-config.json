@@ -1,5 +1,10 @@
 {
   "include_streams": [
     "GeneralLedgerReportStream"
+  ],
+  "preserve_values": [
+    "BK-Cust-Segment",
+    "Distribution Channel",
+    "Test Vini Custom Segment"
   ]
 }

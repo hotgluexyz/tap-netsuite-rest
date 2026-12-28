@@ -1,5 +1,8 @@
 {
   "include_streams": [
     "VendorStream"
+  ],
+  "preserve_keys": [
+    "custentity2"
   ]
 }
