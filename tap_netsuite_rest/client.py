@@ -83,6 +83,30 @@ class NetSuiteStream(RESTStream):
         """Return a list of replication-key filter strings, or None to use default (get_starting_time / query_date)."""
         return None
 
+    def _get_monthly_date_boundaries(self, context):
+        """Initialize the current window and return its SuiteQL timestamps."""
+        self.start_date = self.start_date or self.get_starting_time(context)
+        if not self.start_date:
+            return None
+        self.end_date = self.start_date + self.time_jump
+        time_format = "TO_TIMESTAMP('%Y-%m-%d %H:%M:%S', 'YYYY-MM-DD HH24:MI:SS')"
+        return (
+            self.start_date.strftime(time_format),
+            self.end_date.strftime(time_format),
+        )
+
+    def _get_pagination_date(self, response, overlap=False):
+        """Read the pagination timestamp without changing the emitted date value."""
+        pagination_key = self.pagination_replication_key or self.replication_key
+        last_dt = response.json()["items"][-1][pagination_key]
+        try:
+            query_date = pendulum.parse(last_dt)
+        except Exception:
+            query_date = datetime.strptime(last_dt, "%d/%m/%Y")
+        if overlap:
+            query_date -= timedelta(seconds=1)
+        return query_date
+
     def __init__(
         self,
         tap,
@@ -220,13 +244,7 @@ class NetSuiteStream(RESTStream):
                 and not self.config.get("transaction_lines_monthly")
             ):
                 if self.replication_key:
-                    pagination_key = self.pagination_replication_key or self.replication_key
-                    json_path = f"$.items[-1].{pagination_key}"
-                    last_dt = next(extract_jsonpath(json_path, response.json()))
-                    try:
-                        self.query_date = pendulum.parse(last_dt).subtract(seconds=1)
-                    except Exception:
-                        self.query_date = datetime.strptime(last_dt, "%d/%m/%Y") - timedelta(seconds=1)
+                    self.query_date = self._get_pagination_date(response, overlap=True)
                     self.logger.warning(
                         f"[{self.name}] Offset regressed ({offset} -> 0); "
                         f"advancing replication boundary to {self.query_date} and resetting offset."
@@ -247,55 +265,26 @@ class NetSuiteStream(RESTStream):
                 self.logger.info(
                     f"totalResults = {totalResults}, time_jump = {self.time_jump}"
                 )
-                if self.time_jump == relativedelta(months=1):
-                    self.logger.info("Dropping time_jump to 1 week")
-                    self.time_jump = relativedelta(weeks=1)
-                    # need to reset the offset
-                    return 0
-                elif self.time_jump == relativedelta(weeks=1):
-                    self.logger.info("Dropping time_jump to 3 days")
-                    self.time_jump = relativedelta(days=3)
-                    # need to reset the offset
-                    return 0
-                elif self.time_jump == relativedelta(days=3):
-                    self.logger.info("Dropping time_jump to 1 day")
-                    self.time_jump = relativedelta(days=1)
-                    # need to reset the offset
-                    return 0
-                elif self.time_jump == relativedelta(days=1):
-                    self.logger.info("Dropping time_jump to 12 hours")
-                    self.time_jump = relativedelta(hours=12)
-                    # need to reset the offset
-                    return 0
-                elif self.time_jump == relativedelta(hours=12):
-                    self.logger.info("Dropping time_jump to 6 hours")
-                    self.time_jump = relativedelta(hours=6)
-                    # need to reset the offset
-                    return 0
-                elif self.time_jump == relativedelta(hours=6):
-                    self.logger.info("Dropping time_jump to 1 hours")
-                    self.time_jump = relativedelta(hours=1)
-                    # need to reset the offset
-                    return 0
-                elif self.time_jump == relativedelta(hours=1):
-                    self.logger.info("Dropping time_jump to 30 min")
-                    self.time_jump = relativedelta(minutes=30)
-                    # need to reset the offset
-                    return 0
-                elif self.time_jump == relativedelta(minutes=30):
-                    self.logger.info("Dropping time_jump to 5 min")
-                    self.time_jump = relativedelta(minutes=5)
-                    # need to reset the offset
-                    return 0
-                elif self.time_jump == relativedelta(minutes=5):
-                    self.logger.info("Dropping time_jump to 1 min")
-                    self.time_jump = relativedelta(minutes=1)
-                    # need to reset the offset
-                    return 0
-                else:
-                    self.logger.error(
-                        f"Even with minimum delta we are getting more than {self.cap_total_results} records! We will likely infinite loop."
-                    )
+                time_jumps = (
+                    (relativedelta(months=1), "1 month"),
+                    (relativedelta(weeks=1), "1 week"),
+                    (relativedelta(days=3), "3 days"),
+                    (relativedelta(days=1), "1 day"),
+                    (relativedelta(hours=12), "12 hours"),
+                    (relativedelta(hours=6), "6 hours"),
+                    (relativedelta(hours=1), "1 hours"),
+                    (relativedelta(minutes=30), "30 min"),
+                    (relativedelta(minutes=5), "5 min"),
+                    (relativedelta(minutes=1), "1 min"),
+                )
+                for (current_jump, _), (next_jump, label) in zip(time_jumps, time_jumps[1:]):
+                    if self.time_jump == current_jump:
+                        self.logger.info("Dropping time_jump to %s", label)
+                        self.time_jump = next_jump
+                        return 0
+                self.logger.error(
+                    f"Even with minimum delta we are getting more than {self.cap_total_results} records! We will likely infinite loop."
+                )
 
             return offset
 
@@ -346,15 +335,9 @@ class NetSuiteStream(RESTStream):
 
         if not has_next and offset < totalResults:
             if self.replication_key:
-                pagination_key = self.pagination_replication_key or self.replication_key
-                json_path = f"$.items[-1].{pagination_key}"
-                last_dt = next(extract_jsonpath(json_path, response.json()))
-                try:
-                    self.query_date = pendulum.parse(last_dt)
-                except Exception:
-                    self.query_date = datetime.strptime(last_dt, "%d/%m/%Y")
-                if self.pagination_replication_key:
-                    self.query_date -= timedelta(seconds=1)
+                self.query_date = self._get_pagination_date(
+                    response, overlap=bool(self.pagination_replication_key)
+                )
                 return offset
         return None
 
@@ -1389,16 +1372,12 @@ class BulkParentStream(NetsuiteDynamicStream):
     def get_replication_key_conditions(self, context):
         if not self.config.get("transaction_lines_monthly") or not self.replication_key:
             return None
-        start = self.start_date or super().get_starting_time(context)
-        if not start:
+        boundaries = self._get_monthly_date_boundaries(context)
+        if not boundaries:
             return None
-        self.start_date = start
-        self.end_date = self.start_date + self.time_jump
-        time_fmt = "TO_TIMESTAMP('%Y-%m-%d %H:%M:%S', 'YYYY-MM-DD HH24:MI:SS')"
+        start_str, end_str = boundaries
         prefix = self.replication_key_prefix or self.table
-        start_str = self.start_date.strftime(time_fmt)
-        end_str = self.end_date.strftime(time_fmt)
-        # Use >= so boundary records are included in the next window (avoids dropping between windows).
+        # Bulk parents keep the existing (start, end] window.
         return [
             f"{prefix}.{self.replication_key}>{start_str}",
             f"{prefix}.{self.replication_key}<={end_str}",
@@ -1505,15 +1484,9 @@ class TransactionRootStream(NetsuiteDynamicStream):
         order_by = f"ORDER BY {prefix}.{self.replication_key}"
 
         # get filter query
-        start_date = self.start_date or self.get_starting_time(context)
-        time_format = "TO_TIMESTAMP('%Y-%m-%d %H:%M:%S', 'YYYY-MM-DD HH24:MI:SS')"
-
-        if start_date:
-            start_date_str = start_date.strftime(time_format)
-
-            self.start_date = start_date
-            self.end_date = start_date + self.time_jump
-            end_date_str = self.end_date.strftime(time_format)
+        boundaries = self._get_monthly_date_boundaries(context)
+        if boundaries:
+            start_date_str, end_date_str = boundaries
             timeframe = f"{start_date_str} to {end_date_str}"
 
             filters.append(f"{prefix}.{self.replication_key}>={start_date_str} AND {prefix}.{self.replication_key}<{end_date_str}")

@@ -767,11 +767,19 @@ class ProfitLossReportStream(NetSuiteStream):
         totalResults = next(extract_jsonpath("$.totalResults", response.json()))
 
         if offset >= totalResults:
-            self.query_date = (parse(self.end_date) + timedelta(1)).replace(tzinfo=None)
-            report_end_date = parse(self.config.get("report_end_date")).replace(tzinfo=None) if self.config.get("report_end_date") else None
-            end_date = report_end_date or datetime.utcnow()
-            if self.query_date < end_date:
-                return self.query_date
+            return self._advance_report_window()
+        return None
+
+    def _advance_report_window(self):
+        """Advance an exhausted report window for both offset and ID pagination."""
+        self.query_date = (parse(self.end_date) + timedelta(1)).replace(tzinfo=None)
+        report_end_date = (
+            parse(self.config.get("report_end_date")).replace(tzinfo=None)
+            if self.config.get("report_end_date") else None
+        )
+        end_date = report_end_date or datetime.utcnow()
+        if self.query_date < end_date:
+            return self.query_date
         return None
 
     def get_url_params(
@@ -872,15 +880,7 @@ class GeneralLedgerReportStream(ProfitLossReportStream):
         if has_next:
             return self._id_cursor_from_last_item(data.get("items", []))
 
-        self.query_date = (parse(self.end_date) + timedelta(1)).replace(tzinfo=None)
-        report_end_date = (
-            parse(self.config.get("report_end_date")).replace(tzinfo=None)
-            if self.config.get("report_end_date") else None
-        )
-        end_date = report_end_date or datetime.utcnow()
-        if self.query_date < end_date:
-            return self.query_date
-        return None
+        return self._advance_report_window()
 
     def _id_cursor_from_last_item(self, items):
         """Build an ID cursor tuple (txn_id, line_id, book_id) from the last item in a page.
@@ -1275,15 +1275,9 @@ class TransactionLinesStream(TransactionRootStream):
         )
 
         # get filter query
-        start_date = self.start_date or self.get_starting_time(context)
-        time_format = "TO_TIMESTAMP('%Y-%m-%d %H:%M:%S', 'YYYY-MM-DD HH24:MI:SS')"
-
-        if start_date:
-            start_date_str = start_date.strftime(time_format)
-
-            self.start_date = start_date
-            self.end_date = start_date + self.time_jump
-            end_date_str = self.end_date.strftime(time_format)
+        boundaries = self._get_monthly_date_boundaries(context)
+        if boundaries:
+            start_date_str, end_date_str = boundaries
             timeframe = f"{start_date_str} to {end_date_str}"
 
             filters.append(
