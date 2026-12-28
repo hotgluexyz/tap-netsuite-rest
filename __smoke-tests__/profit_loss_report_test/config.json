@@ -1,0 +1,12 @@
+{
+    "start_date": "2024-10-21T00:00:00Z",
+    "remove_unauthorized_streams": false,
+    "ns_account": "2945321",
+    "ns_consumer_key": "c25***",
+    "ns_consumer_secret": "477***",
+    "ns_token_key": "696***",
+    "ns_token_secret": "c28***",
+    "end_date": null,
+    "window_days": 120,
+    "report_end_date": "2025-02-19T00:00:00Z"
+}
