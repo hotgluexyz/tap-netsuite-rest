@@ -419,8 +419,13 @@ class NetSuiteStream(RESTStream):
             self.start_date_f = start_date.strftime("%Y-%m-01")
         self.end_date = (start_date + timedelta(window)).strftime("%Y-%m-%d")
 
+    def _column_prefix(self, field_name: str) -> str:
+        # field_name argument exists so LocationsStream can 
+        # override the method and choose the alias per field
+        return self.select_prefix or self.table
+
     def format_date_query(self, field_name):
-        prefix = self.select_prefix or self.table
+        prefix = self._column_prefix(field_name)
         return f"TO_CHAR ({prefix}.{field_name}, 'YYYY-MM-DD HH24:MI:SS') AS {field_name}"
 
     def _field_name_to_select_expr(self, field_name: str) -> str:
@@ -428,7 +433,7 @@ class NetSuiteStream(RESTStream):
         field_type = self.schema["properties"].get(field_name) or {}
         if field_type.get("format") == "date-time":
             return self.format_date_query(field_name)
-        prefix = self.select_prefix or self.table
+        prefix = self._column_prefix(field_name)
         return f"{prefix}.{field_name} AS {field_name}"
 
     def _suiteql_probe_response(
@@ -519,7 +524,7 @@ class NetSuiteStream(RESTStream):
 
     def _identify_and_skip_invalid_suiteql_field(self) -> bool:
         """Probe selected fields individually and skip every one that breaks SuiteQL."""
-        prefix = self.select_prefix or self.table
+        prefix = self._column_prefix("id")
 
         # sanity check to make sure the stream is accessible
         sanity_select = [f"{prefix}.id AS id"]
@@ -615,7 +620,7 @@ class NetSuiteStream(RESTStream):
         for key, value in self.metadata.items():
             if isinstance(key, tuple) and len(key) == 2 and (value.selected if not select_all_by_default else True) and key[1] not in self.invalid_fields and key[1] not in SUITEQL_EXCLUDED_FIELDS:
                 field_name = key[-1]
-                prefix = self.select_prefix or self.table
+                prefix = self._column_prefix(field_name)
                 field_type = self.schema["properties"].get(field_name) or dict()
                 if field_type.get("format") == "date-time":
                     field_name = self.format_date_query(field_name)

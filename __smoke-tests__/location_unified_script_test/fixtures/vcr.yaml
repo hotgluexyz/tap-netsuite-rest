@@ -1,107 +1,171 @@
 interactions:
 - request:
-    body: '{"q": "SELECT \n        *\n         FROM location \n        INNER JOIN
-      locationMainAddress ma ON(location.mainaddress = ma.nkey)\n          \n    ORDER
-      BY location.lastmodifieddate ASC\n    "}'
+    body: '{"q": "SELECT location.id AS id, ma.addressee AS addressee, ma.addrtext
+      AS addrtext, ma.country AS country, location.fullname AS fullname, location.includechildren
+      AS includechildren, location.isinactive AS isinactive, TO_CHAR (location.lastmodifieddate,
+      ''YYYY-MM-DD HH24:MI:SS'') AS lastmodifieddate, location.mainaddress AS mainaddress,
+      location.name AS name, ma.nkey AS nkey, ma.override AS override, ma.recordowner
+      AS recordowner, location.subsidiary AS subsidiary, location.externalid AS externalid,
+      location.parent AS parent, location.locationtype AS locationtype, location.returnaddress
+      AS returnaddress FROM location \n        LEFT JOIN locationMainAddress ma ON(location.mainaddress
+      = ma.nkey)\n          \n    ORDER BY location.lastmodifieddate ASC\n    "}'
     headers:
       Accept:
       - !!binary |
         Ki8q
+      Accept-Encoding:
+      - !!binary |
+        Z3ppcCwgZGVmbGF0ZQ==
+      Connection:
+      - !!binary |
+        a2VlcC1hbGl2ZQ==
+      Content-Length:
+      - '765'
       Content-Type:
       - !!binary |
         YXBwbGljYXRpb24vanNvbg==
       Prefer:
       - !!binary |
         dHJhbnNpZW50
+      User-Agent:
+      - !!binary |
+        cHl0aG9uLXJlcXVlc3RzLzIuMzQuMg==
     method: POST
-    uri: https://1234567-sb1.suitetalk.api.netsuite.com/services/rest/query/v1/suiteql?offset=0&limit=1000
+    uri: https://2945321.suitetalk.api.netsuite.com/services/rest/query/v1/suiteql?offset=0&limit=1000
   response:
     body:
-      string: '{"links": [{"rel": "-Fallback-scrubbed-zSNn", "href": "-Fallback-scrubbed-slOVnLsoUShrkptfmtwelodFOtZwnyUvRAPnrFLhhaYSDFKkrATaTxqYssoeLqfrPFRbfecwyYVSqRggJsXMUrzyBIrpnMBHh"}],
-        "count": 15, "hasMore": false, "items": [{"links": [], "addressee": "Fake-Drew
-        Becker", "addrtext": "-Fallback-scrubbed-RARjlBoLQzAuwCbhsmKuh", "country":
-        "-Fallback-scrubbed-VC", "fullname": "Fake-Michael Kaiser", "id": "2", "isinactive":
-        "F", "lastmodifieddate": "10/21/2024", "mainaddress": "3", "makeinventoryavailable":
-        "T", "name": "Fake-Drew Becker", "nkey": "3", "override": "F", "parent": "1783",
-        "recordowner": "6931", "subsidiary": "1783"}, {"links": [], "addressee": "Fake-Thomas
-        Jimenez", "addrtext": "-Fallback-scrubbed-KwjoytWxVKXFaLXSmMGn", "country":
-        "-Fallback-scrubbed-VC", "fullname": "Fake-Thomas Jimenez", "id": "4", "isinactive":
-        "F", "lastmodifieddate": "10/21/2024", "mainaddress": "5", "makeinventoryavailable":
-        "T", "name": "Fake-Thomas Jimenez", "nkey": "5", "override": "F", "recordowner":
-        "2751", "subsidiary": "1783"}, {"links": [], "addressee": "Fake-Travis Quinn",
-        "addrtext": "-Fallback-scrubbed-oNZdJzKhqBcdTwWmriQWe", "country": "-Fallback-scrubbed-VC",
-        "fullname": "Fake-Lisa Barton", "id": "5", "isinactive": "F", "lastmodifieddate":
-        "10/21/2024", "mainaddress": "6", "makeinventoryavailable": "T", "name": "Fake-Travis
-        Quinn", "nkey": "6", "override": "F", "parent": "4341", "recordowner": "4926",
-        "subsidiary": "1783"}, {"links": [], "addressee": "Fake-Veronica Perez", "addrtext":
-        "-Fallback-scrubbed-IUZtGcBXIPODVQhoSEgOVTp", "country": "-Fallback-scrubbed-VC",
-        "fullname": "Fake-Scott Chapman", "id": "6", "isinactive": "F", "lastmodifieddate":
-        "10/21/2024", "mainaddress": "7", "makeinventoryavailable": "T", "name": "Fake-Veronica
-        Perez", "nkey": "7", "override": "F", "parent": "4341", "recordowner": "1343",
-        "subsidiary": "1783"}, {"links": [], "addressee": "Fake-Wesley Blake", "addrtext":
-        "-Fallback-scrubbed-YqjiqzkmnPQpJzKPKXPjm", "country": "-Fallback-scrubbed-VC",
-        "fullname": "Fake-Mark Clark", "id": "7", "isinactive": "F", "lastmodifieddate":
-        "10/21/2024", "mainaddress": "8", "makeinventoryavailable": "T", "name": "Fake-Wesley
-        Blake", "nkey": "8", "override": "F", "parent": "4341", "recordowner": "9449",
-        "subsidiary": "1783"}, {"links": [], "addressee": "Fake-Melissa Bailey", "addrtext":
-        "-Fallback-scrubbed-fxWssWrFRDzzXIWGGQsbmdfx", "country": "-Fallback-scrubbed-VC",
-        "fullname": "Fake-Melanie Fisher", "id": "8", "isinactive": "F", "lastmodifieddate":
-        "10/21/2024", "mainaddress": "9", "makeinventoryavailable": "T", "name": "Fake-Melissa
-        Bailey", "nkey": "9", "override": "F", "parent": "4341", "recordowner": "5587",
-        "subsidiary": "1783"}, {"links": [], "addressee": "Fake-Natasha Williams",
-        "addrtext": "-Fallback-scrubbed-GcJJjysbYwaXbsQIKvg", "country": "-Fallback-scrubbed-VC",
-        "fullname": "Fake-Natasha Williams", "id": "9", "isinactive": "F", "lastmodifieddate":
-        "10/21/2024", "mainaddress": "10", "makeinventoryavailable": "T", "name":
-        "Fake-Natasha Williams", "nkey": "10", "override": "F", "recordowner": "1205",
-        "subsidiary": "1783"}, {"links": [], "addressee": "Fake-Kyle Campbell", "addrtext":
-        "-Fallback-scrubbed-DTLRxjWQyiqUxUerztIyr", "country": "-Fallback-scrubbed-VC",
-        "fullname": "Fake-Amanda Johnson", "id": "10", "isinactive": "F", "lastmodifieddate":
-        "10/21/2024", "mainaddress": "11", "makeinventoryavailable": "T", "name":
-        "Fake-Kyle Campbell", "nkey": "11", "override": "F", "parent": "5587", "recordowner":
-        "7604", "subsidiary": "1783"}, {"links": [], "addressee": "Fake-Marc Jacobs",
-        "addrtext": "-Fallback-scrubbed-mXJMWVKUggoOZHZHyKgoAlzUfgUQj", "country":
-        "-Fallback-scrubbed-VC", "fullname": "Fake-Anna Moreno", "id": "11", "isinactive":
-        "F", "lastmodifieddate": "10/21/2024", "mainaddress": "12", "makeinventoryavailable":
-        "T", "name": "Fake-Marc Jacobs", "nkey": "12", "override": "F", "parent":
-        "1205", "recordowner": "437", "subsidiary": "1783"}, {"links": [], "addressee":
-        "Fake-Alexander Butler", "addrtext": "-Fallback-scrubbed-PlOBAWPlxpZZtaolgrrgUxLOhO",
-        "country": "-Fallback-scrubbed-VC", "fullname": "Fake-Garrett Pittman", "id":
-        "12", "isinactive": "F", "lastmodifieddate": "10/21/2024", "mainaddress":
-        "13", "makeinventoryavailable": "T", "name": "Fake-Alexander Butler", "nkey":
-        "13", "override": "F", "parent": "1205", "recordowner": "6118", "subsidiary":
-        "1783"}, {"links": [], "addressee": "Fake-Keith Olsen", "addrtext": "-Fallback-scrubbed-RZGycdnUVQLtplWoPVyj",
-        "country": "-Fallback-scrubbed-VC", "fullname": "Fake-Lisa Taylor", "id":
-        "13", "isinactive": "F", "lastmodifieddate": "10/21/2024", "mainaddress":
-        "14", "makeinventoryavailable": "T", "name": "Fake-Keith Olsen", "nkey": "14",
-        "override": "F", "parent": "1205", "recordowner": "9984", "subsidiary": "1783"},
-        {"links": [], "addressee": "Fake-Anthony Miller", "addrtext": "-Fallback-scrubbed-vJBdfchYCIwaoVSlmLOratCkzC",
-        "country": "-Fallback-scrubbed-VC", "fullname": "Fake-Katie Mitchell", "id":
-        "14", "isinactive": "F", "lastmodifieddate": "10/21/2024", "mainaddress":
-        "15", "makeinventoryavailable": "T", "name": "Fake-Anthony Miller", "nkey":
-        "15", "override": "F", "parent": "5587", "recordowner": "1588", "subsidiary":
-        "1783"}, {"links": [], "addressee": "Fake-Brian Robinson DVM", "addrtext":
-        "-Fallback-scrubbed-CrPvZaIoobipStZmEvxcj", "country": "-Fallback-scrubbed-VC",
-        "fullname": "Fake-Christopher Banks", "id": "15", "isinactive": "F", "lastmodifieddate":
-        "10/21/2024", "mainaddress": "16", "makeinventoryavailable": "T", "name":
-        "Fake-Brian Robinson DVM", "nkey": "16", "override": "F", "parent": "5587",
-        "recordowner": "3824", "subsidiary": "1783"}, {"links": [], "addr1": "-Fallback-scrubbed-xDYhduZUkIfX",
-        "addrtext": "-Fallback-scrubbed-ZTnSujugBzhJIrKeCGNvoHAiwaXbIFfEltTdQUDaabRXdnzZPbRX",
-        "city": "Fake-Biancastad", "country": "-Fallback-scrubbed-VC", "dropdownstate":
-        "-Fallback-scrubbed-Ar", "externalid": "-Fallback-scrubbed-bVTuEBalcRXb",
-        "fullname": "Fake-Timothy Hawkins", "id": "3", "isinactive": "F", "lastmodifieddate":
-        "2/25/2025", "locationtype": "1783", "mainaddress": "4", "makeinventoryavailable":
-        "T", "name": "Fake-Taylor Williams", "nkey": "4", "override": "F", "parent":
-        "1783", "recordowner": "4341", "returnaddress": "3832", "state": "-Fallback-scrubbed-Ar",
-        "subsidiary": "1783", "tranprefix": "8106", "zip": "91161"}, {"links": [],
-        "addressee": "Fake-Dr. Crystal Davies", "addrtext": "-Fallback-scrubbed-rnYzUWupxbtwPvKUhpJ",
-        "country": "-Fallback-scrubbed-VC", "fullname": "Fake-Dr. Crystal Davies",
-        "id": "1", "isinactive": "F", "lastmodifieddate": "10/21/2024", "mainaddress":
-        "2", "makeinventoryavailable": "T", "name": "Fake-Dr. Crystal Davies", "nkey":
-        "2", "override": "F", "recordowner": "4221", "subsidiary": "1783"}], "offset":
-        0, "totalResults": 15}'
+      string: '{"links": [{"rel": "-Fallback-scrubbed-zSNn", "href": "-Fallback-scrubbed-slOVnLsoUShrkptfmtwelodFOtZwnyUvRAPnrFLhhaYSDFKkrATaTxqYssoeLqfrPFRbfecwyYVSqRggJsXMUrzyBIrpn",
+        "method": "-Fallback-scrubbed-BHha"}], "count": 22, "hasMore": false, "items":
+        [{"links": [], "addressee": "Fake-Michael Miller", "addrtext": "-Fallback-scrubbed-RjlBoLQzAuwCbhsmKuhGV",
+        "country": "-Fallback-scrubbed-yI", "fullname": "Fake-Renee White DVM", "id":
+        "2", "includechildren": "F", "isinactive": "F", "lastmodifieddate": "2024-10-21
+        13:30:39", "mainaddress": "3", "name": "Fake-Michael Miller", "nkey": "3",
+        "override": "F", "parent": "1100", "recordowner": "1783", "subsidiary": "1100"},
+        {"links": [], "addressee": "Fake-James Brown", "addrtext": "-Fallback-scrubbed-KwjoytWxVKXFaLXSmMGn",
+        "country": "-Fallback-scrubbed-yI", "fullname": "Fake-James Brown", "id":
+        "4", "includechildren": "F", "isinactive": "F", "lastmodifieddate": "2024-10-21
+        13:31:11", "mainaddress": "5", "name": "Fake-James Brown", "nkey": "5", "override":
+        "F", "recordowner": "2751", "subsidiary": "1100"}, {"links": [], "addressee":
+        "Fake-Travis Quinn", "addrtext": "-Fallback-scrubbed-oNZdJzKhqBcdTwWmriQWe",
+        "country": "-Fallback-scrubbed-yI", "fullname": "Fake-Lisa Barton", "id":
+        "5", "includechildren": "F", "isinactive": "F", "lastmodifieddate": "2024-10-21
+        13:31:23", "mainaddress": "6", "name": "Fake-Travis Quinn", "nkey": "6", "override":
+        "F", "parent": "4341", "recordowner": "4926", "subsidiary": "1100"}, {"links":
+        [], "addressee": "Fake-Veronica Perez", "addrtext": "-Fallback-scrubbed-IUZtGcBXIPODVQhoSEgOVTp",
+        "country": "-Fallback-scrubbed-yI", "fullname": "Fake-Scott Chapman", "id":
+        "6", "includechildren": "F", "isinactive": "F", "lastmodifieddate": "2024-10-21
+        13:31:32", "mainaddress": "7", "name": "Fake-Veronica Perez", "nkey": "7",
+        "override": "F", "parent": "4341", "recordowner": "4925", "subsidiary": "1100"},
+        {"links": [], "addressee": "Fake-Olivia Taylor", "addrtext": "-Fallback-scrubbed-vHFvdjvRfokhDUCLDFfFn",
+        "country": "-Fallback-scrubbed-yI", "fullname": "Fake-Tina Rosales", "id":
+        "7", "includechildren": "F", "isinactive": "F", "lastmodifieddate": "2024-10-21
+        13:31:40", "mainaddress": "8", "name": "Fake-Olivia Taylor", "nkey": "8",
+        "override": "F", "parent": "4341", "recordowner": "5695", "subsidiary": "1100"},
+        {"links": [], "addressee": "Fake-Ashley Stevens", "addrtext": "-Fallback-scrubbed-hGEdRzqkdeKJOhKsPZFPvnSB",
+        "country": "-Fallback-scrubbed-yI", "fullname": "Fake-Daniel Reynolds", "id":
+        "8", "includechildren": "F", "isinactive": "F", "lastmodifieddate": "2024-10-21
+        13:31:53", "mainaddress": "9", "name": "Fake-Ashley Stevens", "nkey": "9",
+        "override": "F", "parent": "4341", "recordowner": "6544", "subsidiary": "1100"},
+        {"links": [], "addressee": "Fake-Amanda Rhodes", "addrtext": "-Fallback-scrubbed-jysbYwaXbsQIKvgLkFo",
+        "country": "-Fallback-scrubbed-yI", "fullname": "Fake-Amanda Rhodes", "id":
+        "9", "includechildren": "F", "isinactive": "F", "lastmodifieddate": "2024-10-21
+        13:32:01", "mainaddress": "10", "name": "Fake-Amanda Rhodes", "nkey": "10",
+        "override": "F", "recordowner": "2134", "subsidiary": "1100"}, {"links": [],
+        "addressee": "Fake-Sheila Acosta", "addrtext": "-Fallback-scrubbed-xjWQyiqUxUerztIyrMbcy",
+        "country": "-Fallback-scrubbed-yI", "fullname": "Fake-Theresa Hopkins", "id":
+        "10", "includechildren": "F", "isinactive": "F", "lastmodifieddate": "2024-10-21
+        13:32:39", "mainaddress": "11", "name": "Fake-Sheila Acosta", "nkey": "11",
+        "override": "F", "parent": "6544", "recordowner": "3915", "subsidiary": "1100"},
+        {"links": [], "addressee": "Fake-Cameron Ellis", "addrtext": "-Fallback-scrubbed-VKUggoOZHZHyKgoAlzUfgUQjEeBbd",
+        "country": "-Fallback-scrubbed-yI", "fullname": "Fake-Nicole Tyler", "id":
+        "11", "includechildren": "F", "isinactive": "F", "lastmodifieddate": "2024-10-21
+        13:33:05", "mainaddress": "12", "name": "Fake-Cameron Ellis", "nkey": "12",
+        "override": "F", "parent": "2134", "recordowner": "1575", "subsidiary": "1100"},
+        {"links": [], "addressee": "Fake-Kayla Glass", "addrtext": "-Fallback-scrubbed-lxpZZtaolgrrgUxLOhOtrRXtOv",
+        "country": "-Fallback-scrubbed-yI", "fullname": "Fake-Wendy Simpson", "id":
+        "12", "includechildren": "F", "isinactive": "F", "lastmodifieddate": "2024-10-21
+        13:33:13", "mainaddress": "13", "name": "Fake-Kayla Glass", "nkey": "13",
+        "override": "F", "parent": "2134", "recordowner": "8667", "subsidiary": "1100"},
+        {"links": [], "addressee": "Fake-Karen Brown", "addrtext": "-Fallback-scrubbed-pofcpDVkCPpZSOCfNzFn",
+        "country": "-Fallback-scrubbed-yI", "fullname": "Fake-Daniel Russell", "id":
+        "13", "includechildren": "F", "isinactive": "F", "lastmodifieddate": "2024-10-21
+        13:33:31", "mainaddress": "14", "name": "Fake-Karen Brown", "nkey": "14",
+        "override": "F", "parent": "2134", "recordowner": "8812", "subsidiary": "1100"},
+        {"links": [], "addressee": "Fake-Dennis Daniels", "addrtext": "-Fallback-scrubbed-vSyimshpwsceKSYDofxIrxszfl",
+        "country": "-Fallback-scrubbed-yI", "fullname": "Fake-Andrea Martin", "id":
+        "14", "includechildren": "F", "isinactive": "F", "lastmodifieddate": "2024-10-21
+        13:34:17", "mainaddress": "15", "name": "Fake-Dennis Daniels", "nkey": "15",
+        "override": "F", "parent": "6544", "recordowner": "6710", "subsidiary": "1100"},
+        {"links": [], "addressee": "Fake-Jennifer Carroll", "addrtext": "-Fallback-scrubbed-SQrxRxNCrPdcOUEqXnvXy",
+        "country": "-Fallback-scrubbed-yI", "fullname": "Fake-Kristin Hansen", "id":
+        "15", "includechildren": "F", "isinactive": "F", "lastmodifieddate": "2024-10-21
+        13:34:27", "mainaddress": "16", "name": "Fake-Jennifer Carroll", "nkey": "16",
+        "override": "F", "parent": "6544", "recordowner": "3372", "subsidiary": "1100"},
+        {"links": [], "fullname": "Fake-Wendy Willis", "id": "16", "includechildren":
+        "F", "isinactive": "T", "lastmodifieddate": "2025-03-07 09:06:02", "name":
+        "Fake-Samuel Ibarra", "parent": "1783", "subsidiary": "5960"}, {"links": [],
+        "fullname": "Fake-Jennifer White", "id": "17", "includechildren": "F", "isinactive":
+        "T", "lastmodifieddate": "2025-03-07 09:06:02", "name": "Fake-Carl Rose",
+        "parent": "1783", "subsidiary": "5960"}, {"links": [], "addrtext": "-Fallback-scrubbed-ijdSBGsDhoNkBCYhSarhCBdRVshatQkYSBtCCzZDixaKEVtArCbV",
+        "country": "-Fallback-scrubbed-yI", "externalid": "-Fallback-scrubbed-wNioPVBSYcfN",
+        "fullname": "Fake-Donna Christensen", "id": "3", "includechildren": "F", "isinactive":
+        "F", "lastmodifieddate": "2025-03-07 09:07:37", "locationtype": "1100", "mainaddress":
+        "4", "name": "Fake-John Hunt", "nkey": "4", "override": "F", "parent": "1100",
+        "recordowner": "4341", "returnaddress": "3832", "subsidiary": "1100"}, {"links":
+        [], "addressee": "Fake-Paul Huffman", "addrtext": "-Fallback-scrubbed-AUZMlZVpEdQVFBtjJyw",
+        "country": "-Fallback-scrubbed-yI", "fullname": "Fake-Paul Huffman", "id":
+        "1", "includechildren": "F", "isinactive": "F", "lastmodifieddate": "2025-03-07
+        09:07:37", "mainaddress": "2", "name": "Fake-Paul Huffman", "nkey": "2", "override":
+        "F", "recordowner": "5960", "subsidiary": "1100"}, {"links": [], "addrtext":
+        "-Fallback-scrubbed-vKUhp", "country": "-Fallback-scrubbed-Pr", "fullname":
+        "Fake-Connie Dickerson", "id": "19", "includechildren": "F", "isinactive":
+        "F", "lastmodifieddate": "2025-03-13 11:50:09", "mainaddress": "9239", "name":
+        "-Fallback-scrubbed-vKUhp", "nkey": "9239", "override": "F", "parent": "2134",
+        "recordowner": "2737", "subsidiary": "5960"}, {"links": [], "fullname": "Fake-John
+        Rich", "id": "20", "includechildren": "F", "isinactive": "F", "lastmodifieddate":
+        "2025-06-02 07:27:41", "name": "Fake-Tiffany Patel", "parent": "1783", "subsidiary":
+        "4341"}, {"links": [], "addressee": "Fake-Jessica West", "addrtext": "-Fallback-scrubbed-SkBzTqtvQaiXTOInUnwhUq",
+        "country": "-Fallback-scrubbed-yI", "fullname": "Fake-Thomas Powell", "id":
+        "21", "includechildren": "F", "isinactive": "F", "lastmodifieddate": "2025-07-18
+        05:14:51", "locationtype": "5960", "mainaddress": "17644", "name": "Fake-Jessica
+        West", "nkey": "17644", "override": "F", "parent": "2134", "recordowner":
+        "1095", "subsidiary": "5960"}, {"links": [], "addressee": "Fake-Michael Daugherty",
+        "addrtext": "-Fallback-scrubbed-NmbRIUOkBMpSEDBgVPTpq", "country": "-Fallback-scrubbed-vR",
+        "fullname": "Fake-Kiara Stone", "id": "18", "includechildren": "F", "isinactive":
+        "F", "lastmodifieddate": "2025-08-08 13:17:08", "locationtype": "5960", "mainaddress":
+        "9238", "name": "Fake-Michael Daugherty", "nkey": "9238", "override": "F",
+        "parent": "6710", "recordowner": "9223", "subsidiary": "1100"}, {"links":
+        [], "fullname": "Fake-Amanda Flynn", "id": "22", "includechildren": "F", "isinactive":
+        "F", "lastmodifieddate": "2025-08-16 05:44:15", "name": "Fake-Amanda Flynn",
+        "subsidiary": "2751"}], "offset": 0, "totalResults": 22}'
     headers:
+      Akamai-GRN:
+      - 0.ea001002.1798472501.cd6104ba
+      Cache-Control:
+      - No-Cache
+      Connection:
+      - keep-alive
       Content-Type:
       - application/vnd.oracle.resource+json; type=collection; charset=UTF-8
+      Date:
+      - Mon, 28 Dec 2026 15:41:42 GMT
+      Expires:
+      - '0'
+      Pragma:
+      - No-Cache
+      Preference-Applied:
+      - transient
+      Strict-Transport-Security:
+      - max-age=31536000
+      Vary:
+      - User-Agent
+      - Accept-Encoding
+      X-Content-Type-Options:
+      - nosniff
+      X-NetSuite-JobId:
+      - c1135466-60fe-4452-862d-a5b54e7cb6d9
+      content-length:
+      - '8721'
     status:
       code: 200
       message: OK

@@ -510,6 +510,17 @@ class LocationsStream(BulkParentStream):
     ORDER BY location.lastmodifieddate ASC
     """
     child_context_keys = ["return_address_ids", "main_address_ids"]
+    _main_address_fields = (
+        "addr1", "addr2", "addr3", "addrphone", "addrtext", "addressee",
+        "attention", "city", "country", "dropdownstate", "nkey", "override",
+        "recordowner", "state", "zip",
+    )
+
+    def _column_prefix(self, field_name: str) -> str:
+        if field_name in self._main_address_fields:
+            #ma is the SQL alias already used in the locations join
+            return "ma"
+        return super()._column_prefix(field_name)
 
     schema = th.PropertiesList(
         th.Property("id", th.StringType),
