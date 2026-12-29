@@ -1,5 +1,5 @@
 {
-    "start_date": "2025-03-01T00:00:00Z",
+    "start_date": "2024-10-01T00:00:00Z",
     "remove_unauthorized_streams": false,
     "ns_account": "2945321",
     "ns_consumer_key": "c25***",
@@ -8,5 +8,6 @@
     "ns_token_secret": "c28***",
     "end_date": null,
     "gl_full_sync": true,
-    "report_end_date": "2025-05-05T00:00:00Z"
+    "report_end_date": "2024-11-01T00:00:00Z",
+    "window_days": 10
 }
