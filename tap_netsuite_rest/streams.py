@@ -1546,6 +1546,7 @@ class AccountsStream(NetsuiteDynamicStream):
     primary_keys = ["id"]
     table = "account"
     select = None
+    always_add_default_fields = True
     prefer_default_field_types = True
 
     default_fields = [
@@ -1570,6 +1571,12 @@ class AccountsStream(NetsuiteDynamicStream):
         super().__init__(*args, **kwargs)
         if not self.config.get("remove_unauthorized_streams", True):
             self.use_dynamic_fields = True
+
+    def _property_for_catalog_field(self, field: str, value: dict) -> th.Property:
+        # SuiteQL returns custom segment IDs as strings, not REST reference objects.
+        if field.lower().startswith("cseg") and value["type"] == "object":
+            return th.Property(field.lower(), th.StringType)
+        return super()._property_for_catalog_field(field, value)
 
     def get_selected_properties(self):
         selected_properties = super().get_selected_properties()
