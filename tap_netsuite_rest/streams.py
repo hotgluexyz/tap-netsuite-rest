@@ -1708,7 +1708,6 @@ class SubscriptionsStream(NetsuiteDynamicStream):
     name = "subscriptions"
     primary_keys = ["id"]
     table = "subscription"
-    use_dynamic_fields = True
 
     default_fields = [
         th.Property("id", th.StringType),
@@ -1726,14 +1725,12 @@ class SubscriptionLinesStream(NetsuiteDynamicStream):
     name = "subscription_lines"
     primary_keys = ["id"]
     table = "subscriptionline"
-    use_dynamic_fields = True
 
 
 class SubscriptionPlansStream(NetsuiteDynamicStream):
     name = "subscription_plans"
     primary_keys = ["id"]
     table = "subscriptionplan"
-    use_dynamic_fields = True
 
 
 class SubscriptionTermsStream(NetsuiteDynamicStream):
@@ -1877,7 +1874,6 @@ class PriceBookStream(NetsuiteDynamicStream):
     name = "pricebooks"
     primary_keys = ["id"]
     table = "pricebook"
-    use_dynamic_fields = True
 
 
 class PriceBookLineIntervalStream(NetSuiteStream):
@@ -1923,7 +1919,6 @@ class PricePlanStream(NetsuiteDynamicStream):
     name = "price_plan"
     primary_keys = ["id"]
     table = "priceplan"
-    use_dynamic_fields = True
 
 
 class PriceTiersStream(NetSuiteStream):
@@ -1948,7 +1943,6 @@ class SubscriptionChangeOrderStream(NetsuiteDynamicStream):
     name = "subscription_change_order"
     primary_keys = ["id"]
     table = "subscriptionchangeorder"
-    use_dynamic_fields = True
 
 
 class ChangeOrderLineStream(NetsuiteDynamicStream):
